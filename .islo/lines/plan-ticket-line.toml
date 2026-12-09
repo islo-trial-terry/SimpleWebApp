@@ -1,0 +1,56 @@
+[line]
+name = "plan-ticket"
+description = "Read one Linear issue, explore the repo, and post an implementation plan as a comment on the issue. No code changes, no PR."
+category = "engineering"
+
+[trigger]
+type = "manual"
+
+[limits]
+max_iterations = 3
+timeout = "1h"
+
+[[stages]]
+id = "plan"
+agent = "plan-ticket-plan"
+sandbox_name = "plan-ticket-{{line_run_id}}"
+
+[stages.params.issue]
+type = "string"
+required = true
+description = "Linear issue identifier (e.g. TRY-12) or issue URL."
+
+[stages.outputs.plan_result]
+type = "string"
+required = true
+enum = [
+    "posted",
+    "blocked",
+]
+
+[stages.outputs.summary]
+type = "string"
+required = true
+description = "One paragraph: the plan in brief, or why it is blocked."
+
+[[transitions]]
+id = "trigger-to-plan"
+from = "trigger"
+to = "plan"
+type = "conditional"
+
+[transitions.when]
+op = "always"
+
+[transitions.params.issue]
+type = "input"
+name = "issue"
+
+[[transitions]]
+id = "plan-done"
+from = "plan"
+to = "done"
+type = "conditional"
+
+[transitions.when]
+op = "always"
