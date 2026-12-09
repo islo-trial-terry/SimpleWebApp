@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    env:
+      DOTNET_NOLOGO: "1"
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', 'Directory.Packages.props') }}
+          restore-keys: |
+            nuget-${{ runner.os }}-
+
+      - name: Restore, format, build and test
+        run: ./build.sh all
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: TestResults
+          if-no-files-found: ignore
+
+  docker:
+    needs: build-test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build image
+        run: docker build -t simplewebapp .
+
+      - name: Run container
+        run: docker run -d --name simplewebapp -p 8080:8080 simplewebapp
+
+      - name: Smoke check
+        run: |
+          # --retry-all-errors also covers connection resets while Kestrel is still starting.
+          curl --retry 10 --retry-connrefused --retry-all-errors --retry-delay 1 -fsS http://localhost:8080/health
+          echo
+          curl -fsS http://localhost:8080/ | grep -q '<title>SimpleWebApp</title>'
+
+      - name: Container logs
+        if: always()
+        run: docker logs simplewebapp || true
