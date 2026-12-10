@@ -62,6 +62,19 @@ public sealed class SmokeTests(WebApplicationFactory<Program> factory) : IClassF
     }
 
     [Fact]
+    public async Task About_HasAdditionalPlaceholderSections()
+    {
+        using HttpResponseMessage response = await _client.GetAsync(new Uri("/about", UriKind.Relative));
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        string body = await response.Content.ReadAsStringAsync();
+        Assert.Contains("<section id=\"features\" class=\"placeholder\" data-placeholder=\"true\">", body, StringComparison.Ordinal);
+        Assert.Contains("<h2>What SimpleWebApp does</h2>", body, StringComparison.Ordinal);
+        Assert.Contains("<section id=\"contact\" class=\"placeholder\" data-placeholder=\"true\">", body, StringComparison.Ordinal);
+        Assert.Contains("<h2>Get in touch</h2>", body, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task About_LinksToHome()
     {
         using HttpResponseMessage response = await _client.GetAsync(new Uri("/about", UriKind.Relative));

@@ -8,6 +8,7 @@
     body { margin: 0 auto; max-width: 40rem; padding: 1rem; font-family: system-ui, sans-serif; line-height: 1.5; }
     img { max-width: 100%; }
     .placeholder { border: 2px dashed #b45309; background: #fffbeb; padding: 1rem; }
+    .placeholder + .placeholder { margin-top: 1rem; }
   </style>
 </head>
 <body>
@@ -18,6 +19,22 @@
     <p><strong>Placeholder content:</strong> this About text is temporary and will be replaced.</p>
     <p>SimpleWebApp is a minimal ASP.NET Core app that serves a few static pages and a health endpoint.</p>
     <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+  </section>
+  <!-- PLACEHOLDER: replace with real features content -->
+  <section id="features" class="placeholder" data-placeholder="true">
+    <h2>What SimpleWebApp does</h2>
+    <p><strong>Placeholder content:</strong> this list is an example and will be replaced.</p>
+    <ul>
+      <li>Serves static HTML pages from <code>wwwroot</code>.</li>
+      <li>Reports its health at <code>/health</code>.</li>
+      <li>Runs locally with <code>dotnet run</code> or in a Docker container.</li>
+    </ul>
+  </section>
+  <!-- PLACEHOLDER: replace with real contact content -->
+  <section id="contact" class="placeholder" data-placeholder="true">
+    <h2>Get in touch</h2>
+    <p><strong>Placeholder content:</strong> contact details will be added later.</p>
+    <p>Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
   </section>
 </body>
 </html>
