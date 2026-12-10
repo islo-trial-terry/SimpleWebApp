@@ -78,7 +78,9 @@ jobs:
             echo "$url -> $status"
           }
           check "$URL" /tmp/index.html
-          grep -q '<title>SimpleWebApp</title>' /tmp/index.html
+          grep -q '<title>SimpleWebApp</title>' /tmp/index.html \
+            || { echo "::error::unexpected <title> at $URL"; exit 1; }
           check "${URL}about" /tmp/about.html
-          grep -q '<title>About - Simple Web App</title>' /tmp/about.html
+          grep -q '<title>About - Simple Web App</title>' /tmp/about.html \
+            || { echo "::error::unexpected <title> at ${URL}about"; exit 1; }
           check "${URL}images/about-placeholder.svg" /tmp/about-placeholder.svg
