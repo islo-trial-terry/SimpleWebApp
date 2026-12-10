@@ -87,3 +87,11 @@ jobs:
             || { echo "::error::unexpected <title> at ${URL}about"; exit 1; }
           check "${URL}images/about-placeholder.svg" /tmp/about-placeholder.svg
           check "${URL}css/site.css" /tmp/site.css
+
+      # The checker discovers the pages from wwwroot in the repository.
+      - uses: actions/checkout@v4
+
+      - name: Verify every page loads the shared stylesheet
+        env:
+          URL: ${{ steps.deployment.outputs.page_url }}
+        run: python3 scripts/check_site.py "$URL"

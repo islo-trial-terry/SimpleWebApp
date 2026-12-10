@@ -115,32 +115,6 @@ public sealed class SmokeTests(WebApplicationFactory<Program> factory) : IClassF
         Assert.DoesNotContain("src=\"/", body, StringComparison.Ordinal);
     }
 
-    [Theory]
-    [InlineData("/")]
-    [InlineData("/about")]
-    public async Task StaticPages_LinkSharedStylesheet(string path)
-    {
-        using HttpResponseMessage response = await _client.GetAsync(new Uri(path, UriKind.Relative));
-
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        string body = await response.Content.ReadAsStringAsync();
-        Assert.Contains("<link rel=\"stylesheet\" href=\"css/site.css\">", body, StringComparison.Ordinal);
-        Assert.Contains("<header class=\"site-header\">", body, StringComparison.Ordinal);
-        Assert.Contains("<footer class=\"site-footer\">", body, StringComparison.Ordinal);
-    }
-
-    [Theory]
-    [InlineData("/")]
-    [InlineData("/about")]
-    public async Task StaticPages_HaveNoInlineStyles(string path)
-    {
-        using HttpResponseMessage response = await _client.GetAsync(new Uri(path, UriKind.Relative));
-
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        string body = await response.Content.ReadAsStringAsync();
-        Assert.DoesNotContain("<style", body, StringComparison.Ordinal);
-    }
-
     [Fact]
     public async Task Stylesheet_IsServedAsCss()
     {

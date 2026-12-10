@@ -24,8 +24,34 @@ run_pages() {
   done
 }
 
+# Create wwwroot/<route>.html from templates/page.html, the shared page layout.
+# {{root}} and {{home}} become relative paths back to the site root, so the page works at /
+# locally and under /SimpleWebApp/ on GitHub Pages at any folder depth.
+run_new_page() {
+  local route="${1:-}" title="${2:-}"
+  if [[ ! "$route" =~ ^[a-z0-9-]+(/[a-z0-9-]+)*$ || -z "$title" ]]; then
+    echo "Usage: $0 new-page <route> <title>   e.g. $0 new-page docs/getting-started \"Getting started\"" >&2
+    exit 2
+  fi
+  if [[ "$title" == *[\\\&/\|\<\>]* ]]; then
+    echo "new-page: title must not contain \\ & / | < >" >&2
+    exit 2
+  fi
+  local file="src/SimpleWebApp/wwwroot/$route.html" root="" home="./" i depth
+  if [[ -e "$file" || "$route" == index || "$route" == */index ]]; then
+    echo "new-page: $file already exists or is reserved" >&2
+    exit 1
+  fi
+  depth="$(tr -cd / <<<"$route" | wc -c)"
+  for ((i = 0; i < depth; i++)); do root+="../"; done
+  [[ -n "$root" ]] && home="$root"
+  mkdir -p "$(dirname "$file")"
+  sed -e "s|{{root}}|$root|g" -e "s|{{home}}|$home|g" -e "s|{{title}}|$title|g" templates/page.html >"$file"
+  echo "Created $file (served at /$route)"
+}
+
 usage() {
-  echo "Usage: $0 [restore|format|build|test|all|docker|pages]" >&2
+  echo "Usage: $0 [restore|format|build|test|all|docker|pages|new-page <route> <title>]" >&2
 }
 
 target="${1:-all}"
@@ -42,6 +68,7 @@ case "$target" in
     ;;
   docker) run_docker ;;
   pages) run_pages ;;
+  new-page) run_new_page "${2:-}" "${3:-}" ;;
   -h | --help) usage ;;
   *)
     usage
