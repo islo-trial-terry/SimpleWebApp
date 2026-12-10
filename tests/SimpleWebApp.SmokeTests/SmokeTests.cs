@@ -1,0 +1,38 @@
+using System.Net;
+
+using Microsoft.AspNetCore.Mvc.Testing;
+
+namespace SimpleWebApp.SmokeTests;
+
+public sealed class SmokeTests(WebApplicationFactory<Program> factory) : IClassFixture<WebApplicationFactory<Program>>
+{
+    private readonly HttpClient _client = factory.CreateClient();
+
+    [Fact]
+    public async Task Health_ReturnsOk()
+    {
+        using HttpResponseMessage response = await _client.GetAsync(new Uri("/health", UriKind.Relative));
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("Healthy", await response.Content.ReadAsStringAsync());
+    }
+
+    [Fact]
+    public async Task Root_ServesHtmlPage()
+    {
+        using HttpResponseMessage response = await _client.GetAsync(new Uri("/", UriKind.Relative));
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("text/html", response.Content.Headers.ContentType?.MediaType);
+        string body = await response.Content.ReadAsStringAsync();
+        Assert.Contains("<title>SimpleWebApp</title>", body, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task UnknownPath_Returns404()
+    {
+        using HttpResponseMessage response = await _client.GetAsync(new Uri("/does-not-exist", UriKind.Relative));
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+}
