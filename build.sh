@@ -8,9 +8,24 @@ run_format() { dotnet format --verify-no-changes; }
 run_build() { dotnet build -c Release --no-restore; }
 run_test() { dotnet test -c Release --no-build --logger trx --results-directory TestResults; }
 run_docker() { docker build -t simplewebapp .; }
+run_pages() {
+  rm -rf artifacts/publish artifacts/pages
+  dotnet publish src/SimpleWebApp -c Release -o artifacts/publish
+  mkdir -p artifacts/pages
+  cp -R artifacts/publish/wwwroot/. artifacts/pages/
+  # Drop the precompressed copies from publish; GitHub Pages compresses responses itself.
+  find artifacts/pages -type f \( -name '*.br' -o -name '*.gz' \) -delete
+  local f
+  for f in index.html about.html images/about-placeholder.svg; do
+    if [[ ! -f "artifacts/pages/$f" ]]; then
+      echo "pages: missing artifacts/pages/$f" >&2
+      exit 1
+    fi
+  done
+}
 
 usage() {
-  echo "Usage: $0 [restore|format|build|test|all|docker]" >&2
+  echo "Usage: $0 [restore|format|build|test|all|docker|pages]" >&2
 }
 
 target="${1:-all}"
@@ -26,6 +41,7 @@ case "$target" in
     run_test
     ;;
   docker) run_docker ;;
+  pages) run_pages ;;
   -h | --help) usage ;;
   *)
     usage

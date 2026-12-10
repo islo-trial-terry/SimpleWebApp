@@ -1,0 +1,84 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      DOTNET_NOLOGO: "1"
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', 'Directory.Packages.props') }}
+          restore-keys: |
+            nuget-${{ runner.os }}-
+
+      - name: Restore, format, build and test
+        run: ./build.sh all
+
+      - name: Stage static site
+        run: ./build.sh pages
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: artifacts/pages
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+      - name: Verify public URL
+        env:
+          URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          # page_url ends in "/". No -L: a redirect (e.g. to a login page) must fail.
+          check() {
+            local url="$1" out="$2" status
+            status="$(curl -fsS --retry 12 --retry-delay 10 --retry-all-errors \
+              -o "$out" -w '%{http_code}' "$url")" || {
+              echo "::error::$url did not return HTTP 200 after retries"
+              return 1
+            }
+            if [ "$status" != "200" ]; then
+              echo "::error::$url returned HTTP $status, expected 200"
+              return 1
+            fi
+            echo "$url -> $status"
+          }
+          check "$URL" /tmp/index.html
+          grep -q '<title>SimpleWebApp</title>' /tmp/index.html
+          check "${URL}about" /tmp/about.html
+          grep -q '<title>About - Simple Web App</title>' /tmp/about.html
+          check "${URL}images/about-placeholder.svg" /tmp/about-placeholder.svg

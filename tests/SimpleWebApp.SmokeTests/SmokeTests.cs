@@ -35,7 +35,7 @@ public sealed class SmokeTests(WebApplicationFactory<Program> factory) : IClassF
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         string body = await response.Content.ReadAsStringAsync();
-        Assert.Contains("href=\"/about\"", body, StringComparison.Ordinal);
+        Assert.Contains("href=\"about\"", body, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -81,7 +81,7 @@ public sealed class SmokeTests(WebApplicationFactory<Program> factory) : IClassF
 
         Assert.Equal(HttpStatusCode.OK, page.StatusCode);
         string body = await page.Content.ReadAsStringAsync();
-        Assert.Contains("<img src=\"/images/about-placeholder.svg\"", body, StringComparison.Ordinal);
+        Assert.Contains("<img src=\"images/about-placeholder.svg\"", body, StringComparison.Ordinal);
         Assert.Contains("alt=\"Placeholder image\"", body, StringComparison.Ordinal);
 
         using HttpResponseMessage image = await _client.GetAsync(new Uri("/images/about-placeholder.svg", UriKind.Relative));
@@ -97,7 +97,22 @@ public sealed class SmokeTests(WebApplicationFactory<Program> factory) : IClassF
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         string body = await response.Content.ReadAsStringAsync();
-        Assert.Contains("href=\"/\"", body, StringComparison.Ordinal);
+        Assert.Contains("href=\"./\"", body, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("/")]
+    [InlineData("/about")]
+    public async Task StaticPages_HaveNoRootAbsoluteLinks(string path)
+    {
+        // GitHub Pages serves this project site under /SimpleWebApp/, so root-absolute
+        // references would point outside the site.
+        using HttpResponseMessage response = await _client.GetAsync(new Uri(path, UriKind.Relative));
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        string body = await response.Content.ReadAsStringAsync();
+        Assert.DoesNotContain("href=\"/", body, StringComparison.Ordinal);
+        Assert.DoesNotContain("src=\"/", body, StringComparison.Ordinal);
     }
 
     [Fact]
