@@ -18,6 +18,7 @@ A minimal ASP.NET Core app that serves static HTML pages (a home page and an Abo
 ./build.sh format     # dotnet format --verify-no-changes
 ./build.sh build      # dotnet build -c Release --no-restore
 ./build.sh test       # dotnet test -c Release --no-build (results go to TestResults/)
+./build.sh pages      # dotnet publish, then stage the static site (wwwroot) in artifacts/pages/
 ```
 
 `build` and `test` need an earlier `restore` (and `test` needs a `build`). The build treats
@@ -55,3 +56,33 @@ The container listens on port 8080 and runs as the non-root `app` user.
 `.github/workflows/ci.yml` runs on pushes to `main` and on pull requests. It runs
 `./build.sh all`, then builds the Docker image and smoke-tests `/health`, `/` and `/about`
 against a running container. The image is not pushed anywhere.
+
+## Deployment
+
+`.github/workflows/deploy-pages.yml` ("Deploy to GitHub Pages") deploys the app to GitHub
+Pages on every push to any branch, including `main`. It can also be run by hand on a chosen
+branch with **Run workflow** (`workflow_dispatch`). Tag pushes do not deploy.
+
+Site URL: https://islo-trial-terry.github.io/SimpleWebApp/
+
+A repository has only one Pages site, so every deploy replaces it. The site shows the branch
+that deployed most recently, not necessarily `main`. Push to `main` (or run the workflow on
+`main`) to put `main` back. Deploys queue one at a time and are never cancelled midway.
+
+The workflow runs `./build.sh all`, stages the site with `./build.sh pages`, and deploys
+`artifacts/pages/` with the official Pages actions. It then checks that `/`, `/about` and
+`/images/about-placeholder.svg` on the public URL return HTTP 200, retrying for about two
+minutes to allow for publication delay. The run fails if any check fails.
+
+GitHub Pages only hosts static files, so only the static pages in `wwwroot` are deployed.
+`/health` exists only when the app runs under Kestrel (`dotnet run`) or Docker. The pages use
+relative links so they work both at `/` locally and under `/SimpleWebApp/` on Pages.
+
+One-time setup (needs a repository admin): Settings → Pages → Build and deployment →
+Source: **GitHub Actions**. Pages on a private repository needs a paid GitHub plan, and the
+site must be publicly visible for the URL check to pass.
+
+By default the `github-pages` environment only accepts deployments from `main`, and deploys
+from other branches fail at the deploy job. To let any branch deploy, a repository admin
+must change Settings → Environments → `github-pages` → Deployment branches and tags to
+**No restriction**, or add the branches that may deploy.
