@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" role="img" aria-labelledby="title">
+    <title id="title">Placeholder image</title>
+    <rect width="640" height="360" fill="#fef3c7"/>
+    <rect x="8" y="8" width="624" height="344" fill="none" stroke="#b45309" stroke-width="4" stroke-dasharray="16 10"/>
+    <text x="320" y="190" font-family="system-ui, sans-serif" font-size="32" fill="#92400e" text-anchor="middle">Placeholder image 640 × 360</text>
+</svg>
