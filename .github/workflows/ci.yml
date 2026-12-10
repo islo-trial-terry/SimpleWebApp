@@ -62,7 +62,7 @@ jobs:
           curl --retry 10 --retry-connrefused --retry-all-errors --retry-delay 1 -fsS http://localhost:8080/health
           echo
           curl -fsS http://localhost:8080/ | grep -q '<title>SimpleWebApp</title>'
-          curl -fsS http://localhost:8080/about | grep -q '<title>About - SimpleWebApp</title>'
+          curl -fsS http://localhost:8080/about | grep -q '<title>About - Simple Web App</title>'
 
       - name: Container logs
         if: always()

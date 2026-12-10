@@ -3,10 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>About - SimpleWebApp</title>
+  <title>About - Simple Web App</title>
   <style>
     body { margin: 0 auto; max-width: 40rem; padding: 1rem; font-family: system-ui, sans-serif; line-height: 1.5; }
-    img { max-width: 100%; }
+    img { display: block; max-width: 100%; height: auto; }
+    figure { margin: 1rem 0 0; }
     .placeholder { border: 2px dashed #b45309; background: #fffbeb; padding: 1rem; }
     .placeholder + .placeholder { margin-top: 1rem; }
   </style>
@@ -36,5 +37,10 @@
     <p><strong>Placeholder content:</strong> contact details will be added later.</p>
     <p>Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
   </section>
+  <!-- PLACEHOLDER: replace with a real image -->
+  <figure class="placeholder" data-placeholder="true">
+    <img src="/images/about-placeholder.svg" width="640" height="360" alt="Placeholder image">
+    <figcaption><strong>Placeholder content:</strong> this image will be replaced.</figcaption>
+  </figure>
 </body>
 </html>
