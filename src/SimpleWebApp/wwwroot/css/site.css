@@ -1,0 +1,242 @@
+/* Shared stylesheet for the static pages. No external fonts, CDNs or frameworks. */
+
+:root {
+    color-scheme: light dark;
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --text: #0f172a;
+    --muted: #475569;
+    --border: #e2e8f0;
+    --accent: #1d4ed8;
+    --accent-hover: #1e40af;
+    --on-accent: #ffffff;
+    --ph-border: #b45309;
+    --ph-bg: #fffbeb;
+    --ph-text: #92400e;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg: #0f172a;
+        --surface: #1e293b;
+        --text: #e2e8f0;
+        --muted: #94a3b8;
+        --border: #334155;
+        --accent: #93c5fd;
+        --accent-hover: #bfdbfe;
+        --on-accent: #0f172a;
+        --ph-border: #f59e0b;
+        --ph-bg: #292524;
+        --ph-text: #fcd34d;
+    }
+}
+
+/* Base */
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.6;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+/* Layout */
+
+.container {
+    width: 100%;
+    max-width: 48rem;
+    margin-inline: auto;
+    padding-inline: 1rem;
+}
+
+main {
+    flex: 1;
+    padding-block: 2rem;
+}
+
+/* Header and navigation */
+
+.site-header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+}
+
+.site-header .container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    padding-block: 0.75rem;
+}
+
+.site-brand {
+    font-weight: 700;
+    color: var(--text);
+    text-decoration: none;
+}
+
+.site-brand:hover {
+    color: var(--text);
+}
+
+.site-nav {
+    display: inline-flex;
+    gap: 1rem;
+}
+
+.site-nav a {
+    color: var(--muted);
+    text-decoration: none;
+}
+
+.site-nav a:hover,
+.site-nav a[aria-current="page"] {
+    color: var(--accent);
+}
+
+.site-nav a[aria-current="page"] {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+}
+
+/* Typography */
+
+h1 {
+    font-size: clamp(2rem, 5vw, 2.75rem);
+    line-height: 1.2;
+    margin: 0 0 1rem;
+}
+
+h2 {
+    font-size: 1.375rem;
+    line-height: 1.3;
+    margin: 0 0 0.5rem;
+}
+
+a {
+    color: var(--accent);
+}
+
+a:hover {
+    color: var(--accent-hover);
+}
+
+a:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+code {
+    background: var(--border);
+    border-radius: 0.25rem;
+    padding: 0.1em 0.3em;
+    font-size: 0.9em;
+}
+
+/* Hero (home page) */
+
+.hero {
+    padding-block: 3rem 2rem;
+    text-align: center;
+}
+
+.tagline {
+    color: var(--muted);
+    font-size: 1.25rem;
+    letter-spacing: 0.02em;
+}
+
+.button {
+    display: inline-block;
+    background: var(--accent);
+    color: var(--on-accent);
+    padding: 0.6rem 1.2rem;
+    border-radius: 0.5rem;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.button:hover {
+    background: var(--accent-hover);
+    color: var(--on-accent);
+}
+
+/* Placeholders (About page) */
+
+.placeholder {
+    position: relative;
+    border: 2px dashed var(--ph-border);
+    background: var(--ph-bg);
+    border-radius: 0.5rem;
+    padding: 1rem 1.25rem;
+}
+
+.placeholder + .placeholder {
+    margin-top: 1.5rem;
+}
+
+/* Decorative badge; the "Placeholder content:" text remains the real marker. */
+.placeholder::before {
+    content: "Placeholder";
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--ph-text);
+    border: 1px solid var(--ph-border);
+    border-radius: 999px;
+    padding: 0 0.5rem;
+    margin-bottom: 0.5rem;
+}
+
+/* Media and figures */
+
+img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+}
+
+figure {
+    margin: 1.5rem 0 0;
+}
+
+figcaption {
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin-top: 0.5rem;
+}
+
+/* Footer */
+
+.site-footer {
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 0.875rem;
+    padding-block: 1.5rem;
+}
+
+/* Narrow screens */
+
+@media (max-width: 40rem) {
+    .site-header .container {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+    }
+
+    .hero {
+        padding: 2rem 1rem;
+    }
+}

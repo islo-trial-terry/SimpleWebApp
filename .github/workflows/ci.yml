@@ -36,6 +36,14 @@ jobs:
       - name: Restore, format, build and test
         run: ./build.sh all
 
+      - name: New page inherits the shared layout
+        run: |
+          # Scaffold a nested page the way contributors do; the tests discover it and check it.
+          ./build.sh new-page ci-check/new-page "New page"
+          ./build.sh build
+          ./build.sh test
+          rm -r src/SimpleWebApp/wwwroot/ci-check
+
       - name: Upload test results
         if: always()
         uses: actions/upload-artifact@v4
@@ -63,6 +71,9 @@ jobs:
           echo
           curl -fsS http://localhost:8080/ | grep -q '<title>SimpleWebApp</title>'
           curl -fsS http://localhost:8080/about | grep -q '<title>About - Simple Web App</title>'
+          curl -fsS http://localhost:8080/css/site.css | grep -qF '.placeholder'
+          # Every wwwroot page: routed, linked stylesheet resolves and is served, nav links work.
+          python3 scripts/check_site.py http://localhost:8080/
 
       - name: Container logs
         if: always()

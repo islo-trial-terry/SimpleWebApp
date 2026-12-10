@@ -116,6 +116,18 @@ public sealed class SmokeTests(WebApplicationFactory<Program> factory) : IClassF
     }
 
     [Fact]
+    public async Task Stylesheet_IsServedAsCss()
+    {
+        using HttpResponseMessage response = await _client.GetAsync(new Uri("/css/site.css", UriKind.Relative));
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("text/css", response.Content.Headers.ContentType?.MediaType);
+        string body = await response.Content.ReadAsStringAsync();
+        Assert.Contains(".placeholder", body, StringComparison.Ordinal);
+        Assert.Contains("prefers-color-scheme", body, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task UnknownPath_Returns404()
     {
         using HttpResponseMessage response = await _client.GetAsync(new Uri("/does-not-exist", UriKind.Relative));

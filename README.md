@@ -19,6 +19,7 @@ A minimal ASP.NET Core app that serves static HTML pages (a home page and an Abo
 ./build.sh build      # dotnet build -c Release --no-restore
 ./build.sh test       # dotnet test -c Release --no-build (results go to TestResults/)
 ./build.sh pages      # dotnet publish, then stage the static site (wwwroot) in artifacts/pages/
+./build.sh new-page <route> <title>   # add a page from the shared layout (see "Pages and styling")
 ```
 
 `build` and `test` need an earlier `restore` (and `test` needs a `build`). The build treats
@@ -51,11 +52,47 @@ The container listens on port 8080 and runs as the non-root `app` user.
 | `/about`  | About page, placeholder content (`src/SimpleWebApp/wwwroot/about.html`) |
 | `/health` | Health check. Returns `200 Healthy`.                                    |
 
+Every page in `wwwroot` is served at its extensionless URL (`wwwroot/docs/intro.html` at
+`/docs/intro`), on Kestrel and on GitHub Pages alike. A trailing slash (`/about/`) returns
+404 on both.
+
+## Pages and styling
+
+All pages share one layout and one stylesheet:
+
+- `templates/page.html` is the page layout: the `<head>` (viewport and stylesheet link), the
+  header with the brand and the Home and About links, an empty `<main class="container">`, and
+  the footer.
+- `src/SimpleWebApp/wwwroot/css/site.css` holds all of the styling (plain CSS, no external
+  fonts or frameworks, light and dark mode through `prefers-color-scheme`). Pages have no
+  `<style>` blocks or `style="…"` attributes, so changing `site.css` restyles every page.
+
+To add a page, scaffold it from the layout and then fill in its `<main>`:
+
+```bash
+./build.sh new-page contact "Contact"                       # wwwroot/contact.html at /contact
+./build.sh new-page docs/getting-started "Getting started"  # nested pages work too
+```
+
+`new-page` writes the stylesheet and nav links as relative paths with the right number of
+`../` for the page's folder depth, so the page works at `/` locally and under `/SimpleWebApp/`
+on GitHub Pages. Do not write root-absolute paths like `href="/css/site.css"`. To add a link
+to the nav, change `templates/page.html` and the header of every existing page together.
+
+The tests in `tests/SimpleWebApp.SmokeTests/SiteLayoutTests.cs` find every
+`wwwroot/**/*.html` page on disk. Each page must match the layout's header and footer, link
+only `site.css`, have the stylesheet resolve from its own URL (locally and under
+`/SimpleWebApp/`), have working nav links, have no inline styles, and return 404 with a
+trailing slash. A page added without the layout fails the build.
+
 ## CI
 
 `.github/workflows/ci.yml` runs on pushes to `main` and on pull requests. It runs
-`./build.sh all`, then builds the Docker image and smoke-tests `/health`, `/` and `/about`
-against a running container. The image is not pushed anywhere.
+`./build.sh all`, scaffolds a throwaway nested page with `./build.sh new-page` and reruns the
+tests against it, then builds the Docker image and smoke-tests `/health`, `/`, `/about` and
+`/css/site.css` against a running container. It also runs `scripts/check_site.py` there, which
+requests every `wwwroot` page and checks that its stylesheet and nav links resolve. The image
+is not pushed anywhere.
 
 ## Deployment
 
@@ -70,9 +107,10 @@ that deployed most recently, not necessarily `main`. Push to `main` (or run the 
 `main`) to put `main` back. Deploys queue one at a time and are never cancelled midway.
 
 The workflow runs `./build.sh all`, stages the site with `./build.sh pages`, and deploys
-`artifacts/pages/` with the official Pages actions. It then checks that `/`, `/about` and
-`/images/about-placeholder.svg` on the public URL return HTTP 200, retrying for about two
-minutes to allow for publication delay. The run fails if any check fails.
+`artifacts/pages/` with the official Pages actions. It then checks that `/`, `/about`,
+`/css/site.css` and `/images/about-placeholder.svg` on the public URL return HTTP 200, retrying for about two
+minutes to allow for publication delay. It then runs `scripts/check_site.py` against the
+public URL, which checks every `wwwroot` page in the same way. The run fails if any check fails.
 
 GitHub Pages only hosts static files, so only the static pages in `wwwroot` are deployed.
 `/health` exists only when the app runs under Kestrel (`dotnet run`) or Docker. The pages use

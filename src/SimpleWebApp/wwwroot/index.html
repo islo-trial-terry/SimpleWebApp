@@ -4,10 +4,27 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SimpleWebApp</title>
+  <link rel="stylesheet" href="css/site.css">
 </head>
 <body>
-  <h1>SimpleWebApp</h1>
-  <p>Simple. Web. App.</p>
-  <nav><a href="about">About</a></nav>
+  <header class="site-header">
+    <div class="container">
+      <a class="site-brand" href="./">SimpleWebApp</a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="./" aria-current="page">Home</a>
+        <a href="about">About</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container">
+    <section class="hero">
+      <h1>SimpleWebApp</h1>
+      <p class="tagline">Simple. Web. App.</p>
+      <p><a class="button" href="about">Learn more about SimpleWebApp</a></p>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="container">SimpleWebApp · Simple. Web. App.</div>
+  </footer>
 </body>
 </html>
