@@ -29,6 +29,49 @@ public sealed class SmokeTests(WebApplicationFactory<Program> factory) : IClassF
     }
 
     [Fact]
+    public async Task Root_LinksToAbout()
+    {
+        using HttpResponseMessage response = await _client.GetAsync(new Uri("/", UriKind.Relative));
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        string body = await response.Content.ReadAsStringAsync();
+        Assert.Contains("href=\"/about\"", body, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task About_ServesHtmlPage()
+    {
+        using HttpResponseMessage response = await _client.GetAsync(new Uri("/about", UriKind.Relative));
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("/about", response.RequestMessage!.RequestUri!.AbsolutePath);
+        Assert.Equal("text/html", response.Content.Headers.ContentType?.MediaType);
+        string body = await response.Content.ReadAsStringAsync();
+        Assert.Contains("<title>About - SimpleWebApp</title>", body, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task About_IsMarkedAsPlaceholder()
+    {
+        using HttpResponseMessage response = await _client.GetAsync(new Uri("/about", UriKind.Relative));
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        string body = await response.Content.ReadAsStringAsync();
+        Assert.Contains("Placeholder content", body, StringComparison.Ordinal);
+        Assert.Contains("name=\"viewport\"", body, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task About_LinksToHome()
+    {
+        using HttpResponseMessage response = await _client.GetAsync(new Uri("/about", UriKind.Relative));
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        string body = await response.Content.ReadAsStringAsync();
+        Assert.Contains("href=\"/\"", body, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task UnknownPath_Returns404()
     {
         using HttpResponseMessage response = await _client.GetAsync(new Uri("/does-not-exist", UriKind.Relative));

@@ -2,7 +2,7 @@
 
 Simple. Web. App.
 
-A minimal ASP.NET Core app that serves one static HTML page and a health endpoint.
+A minimal ASP.NET Core app that serves static HTML pages (a home page and an About page) and a health endpoint.
 
 ## Prerequisites
 
@@ -44,13 +44,14 @@ The container listens on port 8080 and runs as the non-root `app` user.
 
 ## Endpoints
 
-| Path      | Description                                              |
-| --------- | -------------------------------------------------------- |
-| `/`       | Static HTML page (`src/SimpleWebApp/wwwroot/index.html`) |
-| `/health` | Health check. Returns `200 Healthy`.                     |
+| Path      | Description                                                             |
+| --------- | ----------------------------------------------------------------------- |
+| `/`       | Static HTML page (`src/SimpleWebApp/wwwroot/index.html`)                |
+| `/about`  | About page, placeholder content (`src/SimpleWebApp/wwwroot/about.html`) |
+| `/health` | Health check. Returns `200 Healthy`.                                    |
 
 ## CI
 
 `.github/workflows/ci.yml` runs on pushes to `main` and on pull requests. It runs
-`./build.sh all`, then builds the Docker image and smoke-tests `/health` and `/` against a
-running container. The image is not pushed anywhere.
+`./build.sh all`, then builds the Docker image and smoke-tests `/health`, `/` and `/about`
+against a running container. The image is not pushed anywhere.
