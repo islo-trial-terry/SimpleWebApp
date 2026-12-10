@@ -51,11 +51,14 @@ The container listens on port 8080 and runs as the non-root `app` user.
 | `/about`  | About page, placeholder content (`src/SimpleWebApp/wwwroot/about.html`) |
 | `/health` | Health check. Returns `200 Healthy`.                                    |
 
+Both pages share one stylesheet, `src/SimpleWebApp/wwwroot/css/site.css` (plain CSS, no
+external fonts or frameworks, light and dark mode through `prefers-color-scheme`).
+
 ## CI
 
 `.github/workflows/ci.yml` runs on pushes to `main` and on pull requests. It runs
-`./build.sh all`, then builds the Docker image and smoke-tests `/health`, `/` and `/about`
-against a running container. The image is not pushed anywhere.
+`./build.sh all`, then builds the Docker image and smoke-tests `/health`, `/`, `/about` and
+`/css/site.css` against a running container. The image is not pushed anywhere.
 
 ## Deployment
 
@@ -70,8 +73,8 @@ that deployed most recently, not necessarily `main`. Push to `main` (or run the 
 `main`) to put `main` back. Deploys queue one at a time and are never cancelled midway.
 
 The workflow runs `./build.sh all`, stages the site with `./build.sh pages`, and deploys
-`artifacts/pages/` with the official Pages actions. It then checks that `/`, `/about` and
-`/images/about-placeholder.svg` on the public URL return HTTP 200, retrying for about two
+`artifacts/pages/` with the official Pages actions. It then checks that `/`, `/about`,
+`/css/site.css` and `/images/about-placeholder.svg` on the public URL return HTTP 200, retrying for about two
 minutes to allow for publication delay. The run fails if any check fails.
 
 GitHub Pages only hosts static files, so only the static pages in `wwwroot` are deployed.

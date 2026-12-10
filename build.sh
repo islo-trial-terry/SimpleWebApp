@@ -16,7 +16,7 @@ run_pages() {
   # Drop the precompressed copies from publish; GitHub Pages compresses responses itself.
   find artifacts/pages -type f \( -name '*.br' -o -name '*.gz' \) -delete
   local f
-  for f in index.html about.html images/about-placeholder.svg; do
+  for f in index.html about.html css/site.css images/about-placeholder.svg; do
     if [[ ! -f "artifacts/pages/$f" ]]; then
       echo "pages: missing artifacts/pages/$f" >&2
       exit 1

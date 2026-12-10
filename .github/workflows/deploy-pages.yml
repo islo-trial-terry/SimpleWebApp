@@ -86,3 +86,4 @@ jobs:
           grep -q '<title>About - Simple Web App</title>' /tmp/about.html \
             || { echo "::error::unexpected <title> at ${URL}about"; exit 1; }
           check "${URL}images/about-placeholder.svg" /tmp/about-placeholder.svg
+          check "${URL}css/site.css" /tmp/site.css
