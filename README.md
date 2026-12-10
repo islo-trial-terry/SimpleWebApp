@@ -60,10 +60,14 @@ against a running container. The image is not pushed anywhere.
 ## Deployment
 
 `.github/workflows/deploy-pages.yml` ("Deploy to GitHub Pages") deploys the app to GitHub
-Pages on every push to `main`. It can also be re-run by hand on the current `main` with
-**Run workflow** (`workflow_dispatch`).
+Pages on every push to any branch, including `main`. It can also be run by hand on a chosen
+branch with **Run workflow** (`workflow_dispatch`). Tag pushes do not deploy.
 
-Production URL: https://islo-trial-terry.github.io/SimpleWebApp/
+Site URL: https://islo-trial-terry.github.io/SimpleWebApp/
+
+A repository has only one Pages site, so every deploy replaces it. The site shows the branch
+that deployed most recently, not necessarily `main`. Push to `main` (or run the workflow on
+`main`) to put `main` back. Deploys queue one at a time and are never cancelled midway.
 
 The workflow runs `./build.sh all`, stages the site with `./build.sh pages`, and deploys
 `artifacts/pages/` with the official Pages actions. It then checks that `/`, `/about` and
@@ -77,3 +81,8 @@ relative links so they work both at `/` locally and under `/SimpleWebApp/` on Pa
 One-time setup (needs a repository admin): Settings → Pages → Build and deployment →
 Source: **GitHub Actions**. Pages on a private repository needs a paid GitHub plan, and the
 site must be publicly visible for the URL check to pass.
+
+By default the `github-pages` environment only accepts deployments from `main`, and deploys
+from other branches fail at the deploy job. To let any branch deploy, a repository admin
+must change Settings → Environments → `github-pages` → Deployment branches and tags to
+**No restriction**, or add the branches that may deploy.

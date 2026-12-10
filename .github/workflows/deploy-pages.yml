@@ -1,8 +1,10 @@
 name: Deploy to GitHub Pages
 
+# Pushes to any branch (including main) deploy to the single Pages site, so the site
+# shows whichever branch was pushed most recently. Tag pushes do not deploy.
 on:
   push:
-    branches: [main]
+    branches: ["**"]
   workflow_dispatch:
 
 permissions:
